@@ -1,176 +1,18 @@
-import { useState, useEffect } from "react";
-import axios from "axios";
+import { useState } from "react";
+import Auth from "../components/Auth";
+import Manager from "../components/Manager";
 import "./App.css";
 
-const API = "http://127.0.0.1:8000/passwords";
-
 function App() {
-  const [site, setSite] = useState("");
-  const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
-  const [data, setData] = useState([]);
-  const [editId, setEditId] = useState(null);
-
-  const loadData = async () => {
-    try {
-      const res = await axios.get(API);
-      setData(res.data);
-    } catch (err) {
-      console.error(err);
-    }
-  };
-
-  useEffect(() => {
-    loadData();
-  }, []);
-
-  const addPassword = async () => {
-    if (!site || !username || !password) {
-      alert("Fill all fields");
-      return;
-    }
-
-    await axios.post(API, { site, username, password });
-
-    setSite("");
-    setUsername("");
-    setPassword("");
-    loadData();
-  };
-
-  const updatePassword = async () => {
-    if (!editId || !site || !username || !password) {
-      alert("Select a password to edit and fill all fields");
-      return;
-    }
-
-    await axios.put(`${API}/${editId}`, { site, username, password });
-
-    setSite("");
-    setUsername("");
-    setPassword("");
-    setEditId(null);
-    loadData();
-  };
-
-  const deletePassword = async (id) => {
-    await axios.delete(`${API}/${id}`);
-    loadData();
-  };
-
-  const startEdit = (item) => {
-    setSite(item.site);
-    setUsername(item.username);
-    setPassword(item.password);
-    setEditId(item.id);
-  };
-
-  const cancelEdit = () => {
-    setSite("");
-    setUsername("");
-    setPassword("");
-    setEditId(null);
-  };
+  const [token, setToken] = useState("");
 
   return (
     <div className="app">
-      <div className="container">
-        <header className="header">
-          <h1 className="title">Password Manager</h1>
-          <p className="subtitle">Store and manage your logins securely</p>
-        </header>
-
-        <section className={`form-card ${editId ? "form-card--edit" : ""}`}>
-          <h2 className="form-title">
-            {editId ? "Update password" : "Add new password"}
-          </h2>
-
-          <input
-            className="input"
-            placeholder="Site (e.g. google.com)"
-            value={site}
-            onChange={(e) => setSite(e.target.value)}
-          />
-
-          <input
-            className="input"
-            placeholder="Username or email"
-            value={username}
-            onChange={(e) => setUsername(e.target.value)}
-          />
-
-          <input
-            className="input"
-            type="password"
-            placeholder="Password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-          />
-
-          <div className="btn-row">
-            {!editId ? (
-              <button type="button" className="btn add-btn" onClick={addPassword}>
-                Add Password
-              </button>
-            ) : (
-              <>
-                <button
-                  type="button"
-                  className="btn update-btn"
-                  onClick={updatePassword}
-                >
-                  Update Password
-                </button>
-                <button type="button" className="btn cancel-btn" onClick={cancelEdit}>
-                  Cancel
-                </button>
-              </>
-            )}
-          </div>
-        </section>
-
-        <section className="list-section">
-          <h2 className="list-title">
-            Saved passwords
-            <span className="badge">{data.length}</span>
-          </h2>
-
-          {data.length === 0 ? (
-            <p className="empty">No passwords saved yet.</p>
-          ) : (
-            <ul className="card-list">
-              {data.map((item) => (
-                <li
-                  key={item.id}
-                  className={`card ${editId === item.id ? "card--active" : ""}`}
-                >
-                  <div className="card-main">
-                    <span className="card-site">{item.site}</span>
-                    <span className="card-user">{item.username}</span>
-                    <span className="card-pass">{item.password}</span>
-                  </div>
-                  <div className="card-actions">
-                    <button
-                      type="button"
-                      className="btn edit-btn"
-                      onClick={() => startEdit(item)}
-                    >
-                      Edit
-                    </button>
-                    <button
-                      type="button"
-                      className="btn delete-btn"
-                      onClick={() => deletePassword(item.id)}
-                    >
-                      Delete
-                    </button>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-      </div>
+      {!token ? (
+        <Auth setToken={setToken} />
+      ) : (
+        <Manager token={token} onLogout={() => setToken("")} />
+      )}
     </div>
   );
 }

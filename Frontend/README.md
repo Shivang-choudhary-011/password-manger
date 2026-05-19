@@ -1,16 +1,43 @@
-# React + Vite
+# Password Manager — Frontend (Vite + React)
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+The **Vite app lives in this `Frontend` folder** (not a subfolder). Run everything from here.
 
-Currently, two official plugins are available:
+## Setup
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+```bash
+cd Frontend
+npm install
+```
 
-## React Compiler
+## Development
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+```bash
+npm run dev
+```
 
-## Expanding the ESLint configuration
+Open **http://localhost:5173/** (Vite default).
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+The UI calls the API at **http://127.0.0.1:8000**. Start the backend from `../Backend` first:
+
+```bash
+cd ../Backend
+pip install -r requirements.txt
+python -m uvicorn main:app --reload
+```
+
+## Build
+
+```bash
+npm run build
+npm run preview   # optional: test production build locally
+```
+
+## Project layout
+
+| Path | Purpose |
+|------|---------|
+| `src/App.jsx` | Main password manager UI |
+| `src/App.css` | Styles |
+| `src/main.jsx` | React entry |
+| `vite.config.js` | Vite + React plugin |
+| `public/` | Static assets (favicon, etc.) |
